@@ -26,7 +26,7 @@ device_tags = {
 
 ## Import and apply
 
-Operators can SSH as `agent` or `ubuntu` on tagged hubs/workers, with Tailscale's interactive identity check: `ssh ubuntu@pi-hub` (or `pi-worker1` / `pi-worker2`). Hub-to-worker automation remains `agent` only; root login is not granted.
+Operators can SSH as `agent` or `ubuntu` on tagged hubs/workers, with Tailscale's interactive identity check: `ssh ubuntu@pi-hub` (or `pi-worker1` / `pi-worker2`). Hub-to-worker automation remains `agent` only; root login is not granted. Operators can reach Hugo on hub TCP 1313; workers cannot. Bind the server to its Tailscale IP for VPN-only access; this policy does not start Hugo or open public OCI ingress.
 
 Rex's built-in Tailscale uses separate, untagged, user-owned devices. The operator → `autogroup:self` `tcp:443` grant permits HTTPS to the operator's own devices; Rex also restricts callers to its device owner. Enable HTTPS certificates in the tailnet DNS console. No Rex tags or host Tailscale upgrade are needed.
 
