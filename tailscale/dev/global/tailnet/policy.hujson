@@ -18,9 +18,25 @@
       "ip": ["tcp:22"]
     },
     {
+      "src": ["group:operators"],
+      "dst": ["tag:pi-hub"],
+      "ip": ["tcp:1313"]
+    },
+    {
       "src": ["tag:pi-hub"],
       "dst": ["tag:pi-worker"],
       "ip": ["tcp:22"]
+    }
+  ],
+  "tests": [
+    {
+      "src": "chechiachang999@gmail.com",
+      "accept": ["tag:pi-hub:1313"],
+      "deny": ["tag:pi-worker:1313"]
+    },
+    {
+      "src": "tag:pi-worker",
+      "deny": ["tag:pi-hub:1313"]
     }
   ],
   "ssh": [
