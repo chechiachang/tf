@@ -26,13 +26,19 @@ resource "oci_identity_policy" "a1" {
   count          = var.instance_ocid == null ? 0 : 1
   compartment_id = var.tenancy_ocid
   name           = "tf-plan-a1"
-  description    = "A1 read-only planning; no IAM administration, state writes, or bootstrap reads."
+  description    = "A1 Terraform plan reads; no IAM administration, bootstrap state writes, or state-bucket changes."
   statements = [
     "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to read instance-family in compartment id ${var.compartment_ocid}",
     "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to read volume-family in compartment id ${var.compartment_ocid}",
     "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to read virtual-network-family in compartment id ${var.compartment_ocid}",
     "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to read mysql-family in compartment id ${var.compartment_ocid}",
     "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to read bastion-family in compartment id ${var.compartment_ocid}",
+    # Read-only refresh permissions for the plan-only bootstrap state keys below.
+    "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to read dynamic-groups in tenancy",
+    "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to read policies in tenancy",
+    "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to read tag-namespaces in compartment id ${var.compartment_ocid}",
+    "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to read vaults in tenancy",
+    "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to read keys in tenancy",
     "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to inspect compartments in tenancy where target.compartment.id = '${var.compartment_ocid}'",
     "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to inspect instance-images in tenancy",
     "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to read buckets in tenancy where target.bucket.name = '${var.bucket_name}'",
@@ -41,6 +47,8 @@ resource "oci_identity_policy" "a1" {
     "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to read objects in tenancy where all {target.bucket.name = '${var.bucket_name}', target.object.name = 'dev/ap-osaka-1/asre/amd/terraform.tfstate'}",
     "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to read objects in tenancy where all {target.bucket.name = '${var.bucket_name}', target.object.name = 'cloudflare/dev/global/abot/share/terraform.tfstate'}",
     "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to read objects in tenancy where all {target.bucket.name = '${var.bucket_name}', target.object.name = 'cloudflare/dev/global/free/serverless/terraform.tfstate'}",
+    "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to read objects in tenancy where all {target.bucket.name = '${var.bucket_name}', target.object.name = 'bootstrap/agent/terraform.tfstate'}",
+    "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to read objects in tenancy where all {target.bucket.name = '${var.bucket_name}', target.object.name = 'bootstrap/state/terraform.tfstate'}",
   ]
 }
 
@@ -53,9 +61,12 @@ locals {
     "dev/ap-osaka-1/asre/mysql/terraform.tfstate",
     "cloudflare/dev/global/abot/share/terraform.tfstate",
     "cloudflare/dev/global/free/serverless/terraform.tfstate",
+    "tailscale/dev/global/tailnet/terraform.tfstate",
   ]
   workload_bucket_names = ["asre-artifacts", "asre-backups"]
   plan_only_state_keys = [
+    "bootstrap/agent/terraform.tfstate",
+    "bootstrap/state/terraform.tfstate",
     "dev/ap-osaka-1/network/terraform.tfstate",
     "dev/ap-osaka-1/asre/instance/terraform.tfstate",
   ]
@@ -87,7 +98,7 @@ resource "oci_identity_policy" "a1_provision" {
   count          = var.instance_ocid == null ? 0 : 1
   compartment_id = var.tenancy_ocid
   name           = "tf-provision-a1"
-  description    = "Workload provisioner; no IAM, shared infrastructure, or A1 mutation."
+  description    = "Workload provisioner; bootstrap states are plan-only and IAM/state-bucket writes stay administrator-only."
   statements = concat([
     # Metrics are read-only except the workload's custom namespace; alarms stay admin-only.
     "Allow dynamic-group id ${oci_identity_dynamic_group.a1[0].id} to read metrics in compartment id ${var.compartment_ocid}",
