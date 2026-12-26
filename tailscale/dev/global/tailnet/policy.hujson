@@ -4,7 +4,8 @@
   },
   "tagOwners": {
     "tag:pi-hub": ["group:operators"],
-    "tag:pi-worker": ["group:operators"]
+    "tag:pi-worker": ["group:operators"],
+    "tag:ntuchorus": ["group:operators"]
   },
   "grants": [
     {
@@ -14,7 +15,7 @@
     },
     {
       "src": ["group:operators"],
-      "dst": ["tag:pi-hub", "tag:pi-worker"],
+      "dst": ["tag:pi-hub", "tag:pi-worker", "tag:ntuchorus"],
       "ip": ["tcp:22"]
     },
     {
@@ -24,7 +25,7 @@
     },
     {
       "src": ["tag:pi-hub"],
-      "dst": ["tag:pi-worker"],
+      "dst": ["tag:pi-worker", "tag:ntuchorus"],
       "ip": ["tcp:22"]
     }
   ],
@@ -37,6 +38,16 @@
     {
       "src": "tag:pi-worker",
       "deny": ["tag:pi-hub:1313"]
+    },
+    {
+      "src": "chechiachang999@gmail.com",
+      "accept": ["tag:ntuchorus:22"],
+      "deny": ["tag:ntuchorus:1313"]
+    },
+    {
+      "src": "tag:pi-hub",
+      "accept": ["tag:ntuchorus:22"],
+      "deny": ["tag:ntuchorus:1313"]
     }
   ],
   "ssh": [
@@ -47,9 +58,15 @@
       "users": ["agent", "ubuntu"]
     },
     {
+      "action": "check",
+      "src": ["group:operators"],
+      "dst": ["tag:ntuchorus"],
+      "users": ["chechia"]
+    },
+    {
       "action": "accept",
       "src": ["tag:pi-hub"],
-      "dst": ["tag:pi-worker"],
+      "dst": ["tag:pi-worker", "tag:ntuchorus"],
       "users": ["agent"]
     }
   ]

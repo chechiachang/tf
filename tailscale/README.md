@@ -17,6 +17,8 @@ In `dev/global/tailnet/policy.hujson`, replace `<your-tailnet-login>` and merge 
 
 Enroll VMs with `sudo tailscale up --ssh --hostname <name>`: `pi-hub` on ARM, `pi-worker1` / `pi-worker2` on AMDs. MagicDNS resolves these private names within the tailnet; leave DNS acceptance enabled. Rename existing nodes with `sudo tailscale set --hostname <name> --accept-dns=true`. Set ARM to `tag:pi-hub` and AMDs to `tag:pi-worker` in the console, or populate `device_tags` in `terragrunt.hcl` with node IDs and complete tag sets:
 
+Tag the NTU Chorus Azure VM as `tag:ntuchorus` in the console. Operators can SSH to it as `chechia`; `tag:pi-hub` can SSH as `agent`. The NTU VM is separate from the general `tag:pi-worker` fleet.
+
 ```hcl
 device_tags = {
   "<arm-node-id>" = ["tag:pi-hub"]
